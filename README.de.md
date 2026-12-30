@@ -4,23 +4,25 @@
 
 <p align="center"><em><a href="README.md">English version</a> · Deutsch</em></p>
 
-<p align="center"><img src="docs/screenshots/01_main_window.png" alt="HMA-Hauptfenster mit den Beispieldaten (Reiter Spalten)" width="820"></p>
+<p align="center"><img src="docs/screenshots/01_main_window.png" alt="HMA-Hauptfenster: die Matrix der Beispieldaten in HMA View" width="820"></p>
 
 ## 1. Was ist HMA?
 
 **HMA ist ein Adapter.** Er macht Grabungsdaten aus (Alt-)Datenbanken und Tabellen für Harris-Matrix-Programme
 nutzbar. HMA liest deine Daten, ordnet die Spalten über ein einmal eingerichtetes *Mapping-Schema* ihren Aufgaben
-zu und schreibt eine fertig zu öffnende Datei:
+zu und liefert eine von drei Ausgaben:
 
-- eine `.hmcx`-Projektdatei für den **[Harris Matrix Composer (HMC)](https://hmc.archpro.science/)** oder
-- eine `.json`-Datei für den **[Harris Matrix Editor (HME)](https://github.com/oeai-dac/HME-HarrisMatrixEditor)**.
+- eine `.hmcx`-Projektdatei für den **[Harris Matrix Composer (HMC)](https://hmc.archpro.science/)**,
+- eine `.json`-Datei für den **[Harris Matrix Editor (HME)](https://github.com/oeai-dac/HME-HarrisMatrixEditor)** oder
+- **HMA View**: HMA zeichnet die Matrix selbst und speichert sie als PDF, PNG oder SVG (Abschnitt 6).
 
 ```
- Grabungsdatenbank / Tabelle  ──►  HMA (Mapping-Schema)    ──►  .hmcx / .json  ──►  HMC / HME (Matrix ansehen)
+ Grabungsdatenbank / Tabelle  ──►  HMA (Mapping-Schema)  ──►  .hmcx / .json  ──►  HMC / HME
+                                                         └─►  HMA View       ──►  PDF / PNG / SVG
 ```
 
-**Was HMA nicht ist.** HMA ist kein Matrix-Editor und zeichnet die Matrix nicht. HMC und HME sind eigenständige
-Projekte; für HMA dienen sie als *Betrachter* des Ergebnisses. Die eigentliche archäologische Matrix-Arbeit – die
+**Was HMA nicht ist.** HMA ist kein Matrix-Editor. HMC und HME sind eigenständige Projekte; für HMA dienen sie als
+*Betrachter* des Ergebnisses, und HMA View zeigt die Matrix, ohne dass man sie dort ändern kann. Die eigentliche archäologische Matrix-Arbeit – die
 Entscheidung, welche Einheit über welcher liegt – gehört dorthin, wo sie geschehen sollte: in die Grabungsdatenbank.
 HMA liest nur. HMA **schreibt nie zurück** in eine Datenbank und ändert keine Quelldatei.
 
@@ -33,11 +35,11 @@ Nötig ist **Python 3.10 oder neuer mit tkinter**. Sonst muss nichts installiert
 | System | Schritte |
 |---|---|
 | **Windows** | Python von [python.org](https://www.python.org/downloads/) installieren (Haken bei *Add python.exe to PATH*). `HMA.bat` doppelklicken. `Create_Shortcut.bat` legt eine Verknüpfung mit Symbol auf dem Desktop und im Startmenü an. |
-| **macOS** | Python von [python.org](https://www.python.org/downloads/macos/) installieren (dieser Installer bringt Tk mit; das Python 3.9 der Apple-Entwicklerwerkzeuge ist zu alt). `HMA.command` doppelklicken. Beim ersten Start kann macOS blockieren: Rechtsklick → *Öffnen* → *Öffnen*, oder einmal im Terminal `xattr -dr com.apple.quarantine <HMA-Ordner>`. Alternative: `python3 script/HMA_v1.0.2.py`. **Zertifikate:** Python von python.org braucht für sichere Verbindungen (Airtable, Google Sheets) einmalig einen Zusatzschritt: Ordner *Programme → Python 3.x* öffnen und `Install Certificates.command` doppelklicken. Wurde das vergessen, greift HMA ersatzweise auf die Systemzertifikate zurück. |
-| **Linux** | `python3 script/HMA_v1.0.2.py` (braucht das Paket mit tkinter, z. B. `python3-tk`). |
+| **macOS** | Python von [python.org](https://www.python.org/downloads/macos/) installieren (dieser Installer bringt Tk mit; das Python 3.9 der Apple-Entwicklerwerkzeuge ist zu alt). `HMA.command` doppelklicken. Beim ersten Start kann macOS blockieren: Rechtsklick → *Öffnen* → *Öffnen*, oder einmal im Terminal `xattr -dr com.apple.quarantine <HMA-Ordner>`. `Create_Shortcut.command` legt eine Verknüpfung auf den Schreibtisch. Alternative: `python3 script/HMA_v1.1.0.py`. **Zertifikate:** Python von python.org braucht für sichere Verbindungen (Airtable, Google Sheets) einmalig einen Zusatzschritt: Ordner *Programme → Python 3.x* öffnen und `Install Certificates.command` doppelklicken. Wurde das vergessen, greift HMA ersatzweise auf die Systemzertifikate zurück. |
+| **Linux** | Das Paket mit tkinter installieren (z. B. `python3-tk`). Start mit `./HMA.command` oder `python3 script/HMA_v1.1.0.py`. `bash Create_Shortcut.command` legt eine Verknüpfung mit Symbol auf dem Desktop und im Anwendungsmenü an. |
 
 Ohne Fenster (nur Dateien):
-`python script/HMA_v1.0.2.py --cli --schema "Name" [--out ORDNER] datei1.csv [datei2.xlsx ...]`
+`python script/HMA_v1.1.0.py --cli --schema "Name" [--format hmc|hme|pdf|png|svg] [--out ORDNER] datei1.csv [datei2.xlsx ...]`
 
 **Wo der Ordner liegen soll.** Lege den HMA-Ordner dorthin, wo du normale Schreibrechte hast, zum Beispiel auf den Desktop oder in *Dokumente*. Führe HMA **nicht** aus einem Ordner aus, der durch Administratorrechte oder ein Passwort geschützt ist (zum Beispiel `C:\Program Files`, `/Applications` oder andere Systemordner). HMA speichert deine Schemata in `config/` neben dem Skript; kann es dort nicht schreiben, weicht es unter Windows auf `%APPDATA%\HMA` aus (unter macOS und Linux auf `~/HMA`), was man leicht übersieht. Auch der *Speicherort* für die Ergebnisse muss beschreibbar sein.
 
@@ -45,7 +47,7 @@ Ohne Fenster (nur Dateien):
 erzeugen und Airtable-Daten abrufen haben funktioniert); bitte Probleme melden.
 
 <p align="center"><img src="docs/screenshots/10_macos.png" alt="HMA auf macOS" width="700"></p>
-<p align="center"><em>HMA auf macOS (deutsche Oberfläche).</em></p>
+<p align="center"><em>HMA auf macOS (Version 1.0.2, deutsche Oberfläche). Die übrigen Screenshots von HMA stammen von Linux.</em></p>
 
 **Sprache.** Fenster und Meldungen gibt es auf Deutsch und Englisch. Voreinstellung ist die Systemsprache; umschalten
 mit dem Schalter **EN | GER** im Fenster (gilt ab dem nächsten Start), mit `--lang de|en` oder der
@@ -55,13 +57,14 @@ kennt deutsche und englische Spaltennamen (z. B. `liegt über`, `zeitgleich mit`
 **Ordneraufbau**
 
 ```
-HMA_v1.0.2/
-├─ HMA.bat / HMA.command / Create_Shortcut.bat   Starter
-├─ script/HMA_v1.0.2.py                          das Programm (eine einzige Datei)
+HMA_v1.1.0/
+├─ HMA.bat / HMA.command                         Starter (Windows / macOS, Linux)
+├─ Create_Shortcut.bat / .command                Desktop-Verknüpfung (Windows / macOS, Linux)
+├─ script/HMA_v1.1.0.py                          das Programm (eine einzige Datei)
 ├─ config/hma_config.json                        entsteht beim ersten Start: Schemata, letzter Stand, gemerkte Schlüssel
 ├─ icon/                                         Programmsymbol
 ├─ docs/screenshots/                             Screenshots für diese README
-├─ testdata/                                     Beispieldaten (eine CSV) mit Anleitung
+├─ testdata/                                     Beispieldaten (Tabelle und Schema) mit Anleitung
 └─ README.md  README.de.md  LICENSE  THIRD_PARTY_NOTICES.md
 ```
 
@@ -90,6 +93,7 @@ einstellbar); Anführungszeichen um einzelne IDs (`"A", "B"`) und eine Liste in 
 | optional | **Kategorie** – im Reiter *Werte* legst du fest, welche Werte eine *Grenzfläche* (Interface) sind; alle anderen sind Ablagerungen | `Grenzfläche` |
 | optional | **Übergeordnete / Untergeordnete Gruppe** – HMC: Periode → Phase; HME: Phase → Objekt | `Mittelalter` → `Bau 1` |
 | optional | **Zeilenfilter** – nur bestimmte Zeilen verwenden, z. B. ein Projekt von mehreren in derselben Tabelle | `XTESTX` |
+| optional | **Nur für HMA View:** senkrechte Gliederung, Rahmenfarbe, zwei Arten von Fußnoten – siehe Abschnitt 6 | `Fläche 1`, `Römisch`, `C14: 1890 ± 30 BP` |
 
 Die kleinstmögliche Tabelle (drei Beziehungen; `liegt über` nennt die älteren Einheiten):
 
@@ -120,7 +124,7 @@ Falsches unbemerkt entsteht):
 | **Datenbank-Dateien** | SQLite (`.sqlite` `.db` `.gpkg`), LibreOffice Base `.odb`, Microsoft Access `.accdb` `.mdb` | Base: nur die eingebettete Datenbank (nicht eine Verknüpfung auf eine externe); Access: Windows mit der Access-Datenbank-Engine (mit Microsoft Office vorhanden) |
 | **Online / Server** | Airtable, Google Sheets, PostgreSQL (z. B. Supabase), MySQL/MariaDB, FileMaker (Data API) | nur lesend; siehe 3.5 |
 
-Ausgabe: `.hmcx` (HMC) oder `.json` (HME).
+Ausgabe: `.hmcx` (HMC), `.json` (HME) oder ein Bild der Matrix als PDF, PNG oder SVG (HMA View).
 
 ### 3.4 Lokale Daten mit mehreren Blättern oder Tabellen
 
@@ -128,7 +132,7 @@ Excel- und Calc-Mappen haben Blätter; Access-, Base- und SQLite-Dateien haben T
 Feld **Blatt / Tabelle** sie auf. HMA liest **das gewählte Blatt** und zeigt es im Reiter *Tabelle*.
 
 <p align="center"><img src="docs/screenshots/09_sheet_selection.png" alt="Feld Blatt / Tabelle mit einer Liste von Tabellen" width="820"></p>
-<p align="center"><em>Das Feld <b>Blatt / Tabelle</b> listet die Blätter bzw. Tabellen einer Datei auf (hier eine LibreOffice-Base-Datei).</em></p>
+<p align="center"><em>Das Feld <b>Blatt / Tabelle</b> listet die Blätter bzw. Tabellen einer Datei auf (hier eine SQLite-Datei).</em></p>
 
 - Für Matrizen aus mehreren Blättern das nächste Blatt wählen und erneut *Matrix erzeugen* klicken. Hat die Datei mehr
   als ein Blatt, heißt das Ergebnis `<Datei>_<Blatt>` (z. B. `Mappe_Blatt2.hmcx`), nichts wird überschrieben.
@@ -177,7 +181,9 @@ gibst ihm einen Namen – danach erledigt es die Arbeit. Es speichert:
 - **Einlese-Details** – Trennzeichen, Textkodierung, das Trennzeichen zwischen Verweisen, das Entfernen eines
   ID-Präfixes, die HME-Option für undatierte Units (Reiter *Erweitert*).
 - **Quelle und Ausgabe** – die Datei und das Blatt/die Tabelle oder die Datenbank-Verbindung (Anbieter, Server,
-  Base/Tabelle/Ansicht, Benutzername – nie Schlüssel oder Passwörter), den Speicherort und das Ausgabeformat HMC oder HME.
+  Base/Tabelle/Ansicht, Benutzername – nie Schlüssel oder Passwörter), den Speicherort und die Ausgabe (HMC, HME oder HMA View).
+- **Das Aussehen von HMA View** – senkrechte Gliederung, Rahmenfarben, Fußnoten, Reihenfolge und Farben der Bänder,
+  Kastenformen, die Häkchen *Gruppen*, *zeitgleich* und *Gliederung* und die Seitengröße.
 
 Was dir das bringt:
 
@@ -214,15 +220,15 @@ dürfen.
 | Reiter | Was du dort tust |
 |---|---|
 | **Datenbank** | Nur im Modus *Datenbank / Online* sichtbar: Anbieter, Verbindungsdaten, Schlüssel, Name der Ausgabedatei, *Vorhandene Datei ohne Nachfrage überschreiben*, *Verbindung testen / Daten abrufen*. |
-| **Spalten** | Spalten den Aufgaben aus 3.2 zuordnen. *Spalten automatisch erkennen* schlägt eine Zuordnung vor; *Zuordnung leeren* beginnt von vorn. Tippen in ein Feld filtert die Spaltenliste; unter jedem Feld stehen Beispielwerte. |
+| **Spalten** | Spalten den Aufgaben aus 3.2 zuordnen. *Spalten automatisch erkennen* schlägt eine Zuordnung vor; *Zuordnung leeren* beginnt von vorn. Tippen in ein Feld filtert die Spaltenliste; unter jedem Feld stehen Beispielwerte. Der Abschnitt *Darstellung in HMA View* erscheint nur, wenn HMA View als Ausgabe gewählt ist. |
 | **Werte** | Welche Kategoriewerte Grenzflächen sind; welche Perioden-/Gruppenwerte ignoriert werden (z. B. „unklar“); der Zeilenfilter (eine Grabung pro Matrix); optional T/G/U-Knoten (Oberfläche, Grenzfläche zum Anstehenden, Unausgegrabenes). |
 | **Tabelle** | Die ersten Zeilen der zugeordneten Spalten – eine schnelle Kontrolle, ob die richtigen Spalten gelesen werden. |
 | **Voransicht** | Ein schneller Blick auf das Ergebnis vor dem Erzeugen – siehe unten. |
 | **Erweitert** | CSV-Trennzeichen, Zeichensatz, Entfernen eines ID-Präfixes (regulärer Ausdruck), Trenner zwischen Verweisen, HME-Option für Einheiten ohne Periode. |
 | **Protokoll** | Der Bericht jedes Laufs: Zahlen, Warnungen und – bei logischen Fehlern in den Daten – die genauen Zeilen samt Lösungsvorschlag. *Protokoll speichern…*, *Kopieren*, *Leeren*. |
 
-<p align="center"><img src="docs/screenshots/03_tab_columns.png" alt="Reiter Spalten mit geöffneter Spaltenliste" width="820"></p>
-<p align="center"><em>Reiter <b>Spalten</b> – die Liste zeigt die Spalten der Tabelle; Tippen filtert sie.</em></p>
+<p align="center"><img src="docs/screenshots/03_tab_columns.png" alt="Reiter Spalten mit den Feldern für HMA View" width="820"></p>
+<p align="center"><em>Reiter <b>Spalten</b> mit der Ausgabe HMA View: Der Abschnitt <b>Appearance in HMA View</b> (Darstellung in HMA View) ist sichtbar.</em></p>
 <p align="center"><img src="docs/screenshots/04_tab_values.png" alt="Reiter Werte" width="820"></p>
 <p align="center"><em>Reiter <b>Werte</b> – Grenzflächen, ignorierte Perioden-/Phasenwerte, Zeilenfilter, optional T, G und U.</em></p>
 
@@ -232,28 +238,28 @@ dürfen.
 **Zur Voransicht.** Der Reiter *Voransicht* ist eine **Oberfläche zur schnellen Durchsicht deiner Daten**: die Einheiten
 in ihren Gruppen, ihre Beziehungen (Mauszeiger über eine Einheit), Zeitgleich-Beziehungen, eine durchsuchbare ID-Liste
 und eine *Karteikarte* mit allen Werten der gewählten Einheit. Sie dient dazu, Datenprobleme früh zu erkennen (fehlende
-Beziehungen, widersprüchliche Datierung). Sie ist **nicht** die Matrix-Darstellung: Die Anordnung ist nur eine
-Näherung. Die eigentliche Matrix-Darstellung übernehmen HMC und HME. Deshalb gibt es bewusst keinen Export aus der
-Voransicht.
+Beziehungen, widersprüchliche Datierung). Bei der Ausgabe HMC oder HME ist die Anordnung nur eine Näherung; die
+eigentliche Matrix-Darstellung übernehmen diese Programme. Bei der Ausgabe **HMA View** zeigt die Voransicht die Matrix
+genau so, wie sie gespeichert wird (Abschnitt 6).
 
 *Bewegen:* Mit der Maus ziehen verschiebt das Bild. Unter Windows und Linux zoomt das Mausrad; auf dem Mac verschieben Zwei-Finger-Scrollen (Trackpad) bzw. das Rad das Bild, mit ⌘ + Scrollen wird gezoomt. Die Tasten **−**, **+**, *100 %* und *Alles anzeigen* funktionieren überall.
 
 <p align="center"><img src="docs/screenshots/05_tab_preview.png" alt="Reiter Voransicht mit Karteikarte" width="820"></p>
 <p align="center"><em>Reiter <b>Voransicht</b> – die Einheiten in ihren Gruppen, eine durchsuchbare ID-Liste und die Karteikarte der gewählten Einheit.</em></p>
 
-**Unten.** ⑤ *Matrix erzeugen*, *Datei öffnen*, *Ordner öffnen* und die Statuszeile; ⑥ die Wahl der **Ausgabe**: HMC oder HME.
+**Unten.** ⑤ *Matrix erzeugen*, *Datei öffnen*, *Ordner öffnen* und die Statuszeile; ⑥ die Wahl der **Ausgabe**: HMC, HME oder HMA View.
 
 ## 5. Matrix erzeugen
 
 1. Quelle und ggf. Blatt/Tabelle wählen. Spalten zuordnen (*Spalten*), Werte festlegen (*Werte*).
 2. Reiter *Tabelle* und *Voransicht* prüfen.
-3. Unten rechts die Ausgabe wählen: **HMC** (`.hmcx`) oder **HME** (`.json`).
+3. Unten rechts die Ausgabe wählen: **HMC** (`.hmcx`) oder **HME** (`.json`). Zu **HMA View** siehe Abschnitt 6.
 4. **Matrix erzeugen** klicken. Der Reiter *Protokoll* öffnet sich: grün *keine Fehler* oder eine Liste der Probleme.
    *Datei öffnen* und *Ordner öffnen* zeigen das Ergebnis. Eine `.hmcx` öffnet sich in HMC; eine `.json` wird in HME
    mit dessen Import-Funktion geladen.
 
 <p align="center"><img src="docs/screenshots/11_result_hmc.png" alt="Eine von HMA erzeugte Matrix, geöffnet in HMC" width="820"></p>
-<p align="center"><em>Das Ergebnis von Schritt 4: eine <code>.hmcx</code>-Datei, geöffnet im Harris Matrix Composer (HMC). HMC ist ein eigenes Programm; HMA bereitet nur die Datei vor. Namen im Screenshot sind anonymisiert.</em></p>
+<p align="center"><em>Das Ergebnis von Schritt 4: eine <code>.hmcx</code>-Datei, geöffnet im Harris Matrix Composer (HMC). HMC ist ein eigenes Programm; HMA bereitet nur die Datei vor. Namen im Screenshot sind anonymisiert; er zeigt die Beispieldaten der Version 1.0.2.</em></p>
 
 **Tipp: die Matrix im HMC offen lassen (Windows).** HMC muss nicht geschlossen werden, wenn du Daten änderst und eine
 neue Matrix willst. Lass die Datei in HMC offen, korrigiere die Datensätze in deiner Datenbank und klicke erneut auf
@@ -263,7 +269,55 @@ derselben Größe wieder. So korrigierst du in der Datenbank und siehst die Matr
 „ohne zu speichern“ in einer solchen Datei keine manuellen Änderungen in HMC machen – HMC ist der Betrachter, die
 Datenarbeit bleibt in der Datenbank.
 
-## 6. Hinweise zur Verwendung
+## 6. HMA View – die Matrix als PDF, PNG oder SVG
+
+Unten rechts **HMA View** wählen. Der Reiter *Voransicht* zeigt dann die fertige Matrix, und der Knopf unten links heißt
+**Matrix speichern…**.
+
+<p align="center"><img src="docs/screenshots/12_hma_view.png" alt="Matrix der Beispieldaten, gezeichnet von HMA View" width="820"></p>
+<p align="center"><em>Die Beispieldaten, gezeichnet von HMA View. Alle Daten sind erfunden.</em></p>
+
+**So liest man sie.** Jede *übergeordnete Gruppe* ist ein waagrechtes Band, jede *untergeordnete Gruppe* ein Rahmen darin.
+Einheiten ohne übergeordnete Gruppe haben einen gestrichelten Rahmen und stehen dort, wo die Beziehungen sie einordnen.
+*Zeitgleiche* Einheiten verbindet eine gestrichelte Linie. *Idente* Einheiten teilen sich einen Kasten; gehören sie zu
+verschiedenen senkrechten Spalten, bekommt jede Spalte einen eigenen Kasten, verbunden durch eine Doppellinie. Einheiten,
+die auf genau denselben Einheiten liegen, teilen sich eine Linie. Ein kleiner Bogen heißt: Zwei Linien kreuzen sich, ohne
+sich zu berühren.
+
+**Was du zeigen kannst.** Diese Felder im Reiter *Spalten* sind alle optional und nehmen jede beliebige Spalte deiner
+Tabelle:
+
+| Feld | Wirkung |
+|---|---|
+| **Senkrecht gliedern nach** | Jeder Wert bekommt eine eigene Spalte in der Matrix, z. B. Fläche, Schnitt oder Gebäude (höchstens 30). |
+| **Rahmenfarbe** | Jeder Wert bekommt eine Rahmenfarbe, z. B. Kulturstufe. Stehen in der Spalte Farbwerte (`198,47,47`, `rgb(198,47,47)` oder `#C62F2F`), verwendet HMA diese. |
+| **Fußnote schwarz** | Der Kasten bekommt eine schwarze Nummer, der Text steht unter der Matrix, z. B. C14-Daten. |
+| **Fußnote weiß** | Dasselbe mit weißer Nummer für eine zweite Art von Angaben, z. B. Münzen. In der Liste stehen erst die schwarzen, dann die weißen Fußnoten. |
+
+**Bänder und Farben…** Die Reihenfolge der Bänder folgt den Beziehungen. Wo diese sie offenlassen, richtet sich HMA nach
+Nummer oder Name (`Periode 2` neben `Periode 1b`). Die Pfeile ▲ ▼ verschieben ein Band, soweit keine Beziehung dagegen
+spricht. Ein Klick auf eine Farbe ändert sie, bei Bändern und bei Rahmen. **Formen…** legt die Form der Kästen je
+Kategorie fest. Änderungen gelten, sobald du das Fenster schließt; *Abbrechen* verwirft sie.
+
+<p align="center"><img src="docs/screenshots/13_bands_and_colours.png" alt="Fenster Bänder und Farben" width="620"></p>
+<p align="center"><em>Periode 1b wurde über Periode 2 geschoben: Keine Beziehung sagt, welche der beiden jünger ist.</em></p>
+<p align="center"><img src="docs/screenshots/14_shapes.png" alt="Fenster Formen" width="760"></p>
+<p align="center"><em>Eine Form für jede Kategorie.</em></p>
+
+**Umsehen.** Mit der Maus auf einer Linie siehst du die ganze Verbindung; ein Klick auf einen Kasten zeigt alle seine
+Beziehungen und die Karteikarte samt den Werten der Felder oben. Die Häkchen *Gruppen*, *zeitgleich* und *Gliederung*
+schalten Teile ein und aus, am Bildschirm und in der gespeicherten Datei. Große Matrizen werden im Hintergrund berechnet
+(etwa 500 Einheiten: wenige Sekunden); so lange heißt *Aktualisieren* *Abbrechen*.
+
+**Speichern.** Als PDF (Seite so groß wie die Matrix oder eingepasst auf A4–A0), PNG oder SVG (zum Nachbearbeiten in
+Inkscape oder Illustrator). PDF und PNG enthalten lateinische, griechische und kyrillische Buchstaben; für andere
+Schriften SVG nehmen.
+
+**Erscheint keine Matrix,** widersprechen die übergeordneten Gruppen den Beziehungen: Eine Einheit der älteren Gruppe
+liegt über einer der jüngeren. HMA nennt die betroffenen Beziehungen. Die Anordnungen *Perioden-Blöcke* und *Strikt nach
+Tiefe* zeigen die Daten trotzdem.
+
+## 7. Hinweise zur Verwendung
 
 - **Ergebnisse prüfen.** Die erzeugte Matrix ersetzt keine fachliche Prüfung. Vor Auswertung oder Veröffentlichung
   Zeilenzahlen und Beziehungen mit der Quelle vergleichen.
@@ -273,7 +327,7 @@ Datenarbeit bleibt in der Datenbank.
   geschützte Angaben, gelten die Regeln deiner Behörde und das Datenschutzrecht, besonders bei Cloud-Diensten.
 - Die Datei `config/hma_config.json` enthält deine Schemata und die verschlüsselten Schlüssel; nicht weitergeben.
 
-## 7. Verhältnis zu anderen Programmen
+## 8. Verhältnis zu anderen Programmen
 
 HMA steht in keiner Verbindung zu den Herstellern von Harris Matrix Composer (HMC), Harris Matrix Editor (HME),
 Airtable, FileMaker/Claris, Microsoft Access, Google, Supabase, PostgreSQL oder MySQL. Alle Namen gehören ihren
@@ -288,14 +342,16 @@ Inhabern und werden hier nur genannt, um die Kompatibilität zu beschreiben.
   **MIT-Lizenz** (<https://github.com/oeai-dac/HME-HarrisMatrixEditor>). Sein Urheberrechts- und Lizenzhinweis steht in
   `THIRD_PARTY_NOTICES.md` und im Skript. HME ist ein eigenes Projekt; HMA steht in keiner Verbindung zu ihm.
 
-## 8. Teststand
+## 9. Teststand
 
 Gegen echte Dienste getestet: Airtable, Google Sheets, PostgreSQL (Supabase und
 ein lokaler PostgreSQL-16-Server). Alle Dateiformate sind getestet. MySQL/MariaDB und FileMaker bisher nur gegen
 Nachbauten. Kurz auf einem Mac getestet: Matrix-Dateien erzeugen und Airtable-Daten abrufen. Noch nicht getestet: Access mit einer
 echten Datei, `.odb` in LibreOffice selbst und unter macOS die endgültige Bedienung der Voransicht, der
-Zertifikats-Fallback und das Öffnen des Ergebnisses in HMC. Fehlermeldungen sind willkommen.
+Zertifikats-Fallback und das Öffnen des Ergebnisses in HMC. HMA View wurde unter Linux und in einer Vorabversion unter
+Windows mit einer Grabung von rund 500 Einheiten getestet, unter macOS noch nicht; auch die Verknüpfung für macOS ist
+ungetestet. Fehlermeldungen sind willkommen.
 
-## 9. Lizenz
+## 10. Lizenz
 
-MIT, siehe `LICENSE`. Die Software wird „wie besehen“ ohne jede Gewährleistung bereitgestellt. Hinweise zu Material Dritter (HME, MIT): `THIRD_PARTY_NOTICES.md`.
+MIT, siehe `LICENSE`. Die Software wird „wie besehen“ ohne jede Gewährleistung bereitgestellt. Hinweise zu Material Dritter (HME, MIT; Buchstaben-Umrisse nach Liberation Sans, SIL OFL 1.1): `THIRD_PARTY_NOTICES.md`.
